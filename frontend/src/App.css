@@ -1,0 +1,211 @@
+/* App.css (CEO/Executive Look) */
+
+/* 1. Global: Darker, High-Contrast Palette */
+:root {
+  --bg: #FFFFFF; /* Clean white background */
+  --text: #171717; /* Very dark text (nearly black) */
+  --muted: #4a4a4a; /* Dark gray for secondary text */
+  --accent: #007bff; /* Professional blue for accent/links */
+  --card-bg: #f8f8f8; /* Light gray for cards */
+  --font-family: 'Georgia', serif; /* Use a classic serif font for gravity */
+}
+
+body, html, #root, .App {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family), Arial, sans-serif;
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6; /* Improved readability */
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.App {
+  width: 100%;
+}
+
+/* 2. Navbar: Sleek, Solid, and Professional */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 4rem; /* Increased padding for a more spacious, executive feel */
+  background-color: var(--text); /* Solid dark background */
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  /* Added a very subtle shadow or border for depth */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); 
+  border-bottom: 3px solid var(--accent); /* A thin accent line below the nav */
+}
+
+/* Company/Logo Name */
+.navbar .logo {
+  font-weight: 700;
+  font-size: 1.6rem; /* Slightly larger logo */
+  letter-spacing: 2px; /* More defined spacing */
+  color: var(--accent); /* Make the logo stand out */
+}
+
+.navbar ul {
+  display: flex;
+  list-style: none;
+  gap: 2.5rem; /* Increased gap between links */
+  margin: 0;
+  padding: 0;
+}
+
+/* Navigation Links */
+.navbar a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500; /* Balanced weight */
+  text-transform: uppercase;
+  font-size: 0.95rem; 
+  letter-spacing: 0.5px;
+  /* Add a clean transition for the hover effect */
+  transition: color 0.3s ease;
+}
+
+.navbar a:hover {
+  color: var(--accent);
+  /* Optional: Add a subtle text shadow for a modern glow */
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.5); 
+}
+
+/* 3. Hero Section: Bold and Authoritative */
+.hero {
+  padding: 8rem 2rem; /* Much more padding */
+  background-color: var(--text);
+  color: #fff;
+}
+
+.hero h1 {
+  font-size: 4rem; /* Larger, more impactful */
+  font-weight: 900;
+  margin-bottom: 0.5rem;
+  line-height: 1.1;
+}
+
+.hero h2 {
+  font-size: 2rem;
+  color: var(--accent);
+  margin: 0;
+  font-weight: 300; /* Lighter weight for the title */
+}
+
+/* 4. Sections: Clean and Structured */
+section {
+  padding: 6rem 3rem; /* Increased padding */
+  max-width: 1200px;
+  margin: 0 auto; /* Center sections on larger screens */
+}
+
+section h2 {
+  font-size: 2.2rem;
+  color: var(--text);
+  margin-bottom: 2rem;
+  text-align: center;
+  border-bottom: 3px solid var(--accent); /* Subtle underline */
+  display: inline-block;
+  padding-bottom: 0.5rem;
+}
+
+/* 5. About */
+.about p {
+  max-width: 900px;
+  margin: 1rem auto;
+  font-size: 1.15rem; /* Slightly larger text for authority */
+  color: var(--muted);
+}
+
+/* 6. Skills: Minimalist */
+.skills ul {
+  justify-content: start; /* Align skills left */
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.skills li {
+  list-style: none;
+  background-color: var(--card-bg);
+  color: var(--text);
+  border: 1px solid #ddd;
+  padding: 0.7rem 1.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+  transition: background-color 0.3s;
+}
+
+.skills li:hover {
+  background-color: var(--accent);
+  color: white;
+}
+
+/* 7. Projects: Clean Cards */
+.projects {
+  background-color: var(--card-bg); /* Lightly shaded section */
+}
+
+.project-card {
+  background: var(--bg);
+  padding: 2rem;
+  margin: 1.5rem 0;
+  border-radius: 8px;
+  max-width: 900px;
+  border-left: 5px solid var(--accent); /* Executive touch */
+  box-shadow: 0 2px 15px rgba(0,0,0,0.08); /* Lighter shadow */
+}
+
+.project-card:hover {
+  transform: none; /* Remove the lift for stability */
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.project-card h3 {
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+
+.project-card p {
+  color: var(--muted);
+}
+
+.project-card a {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+/* 8. Contact */
+.contact {
+  text-align: center;
+}
+
+.contact p {
+  font-size: 1.2rem;
+}
+
+.contact a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 2px dotted var(--accent);
+  padding-bottom: 2px;
+}
+
+.contact a:hover {
+  color: var(--text);
+  border-bottom: 2px solid var(--text);
+}
+
+/* 9. Footer */
+footer {
+  padding: 1.5rem;
+  background-color: var(--text);
+  color: #fff;
+  font-size: 0.9rem;
+}

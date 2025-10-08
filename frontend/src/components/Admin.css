@@ -1,0 +1,132 @@
+/* --- Admin Panel Styles --- */
+
+/* Base Panel */
+.admin-panel-container {
+  padding: 4rem 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: Arial, sans-serif;
+}
+
+/* Header and Switch Button */
+.admin-panel-container h1 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+}
+
+.admin-switch-btn {
+    /* Using the existing CEO-style colors */
+    background-color: var(--muted, #6c757d);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    float: right;
+    margin-top: -40px; /* Adjust as needed based on h1 position */
+    transition: background-color 0.3s;
+}
+
+.admin-switch-btn:hover {
+    background-color: #5a6268;
+}
+
+/* Card Structure */
+.admin-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 30px;
+  background-color: #675050;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.admin-card h3 {
+    border-bottom: 2px solid #ccc;
+    padding-bottom: 10px;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+/* List Items (Skills/Projects) */
+.admin-list {
+  list-style: none;
+  padding: 0;
+}
+
+.admin-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.admin-list-item:last-child {
+    border-bottom: none;
+}
+
+
+/* Form Inputs & Textareas */
+.admin-input,
+.admin-textarea {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 100%;
+  box-sizing: border-box; /* Crucial for width: 100% */
+  margin-bottom: 10px;
+}
+
+.admin-textarea {
+    resize: vertical;
+}
+
+/* Project Add Form Layout */
+.admin-project-form-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* Buttons */
+.admin-btn {
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 5px;
+    border: none;
+    font-weight: bold;
+    transition: opacity 0.2s;
+}
+
+.admin-btn:hover {
+    opacity: 0.9;
+}
+
+.admin-delete-btn { 
+    background-color: #dc3545; /* Red */
+    color: white;
+}
+
+.admin-add-btn { 
+    background-color: #007bff; /* Blue */
+    color: white;
+}
+
+.admin-save-btn { 
+    background-color: #28a745; /* Green */
+    color: white;
+}
+
+/* Skill Add Input Flexbox */
+.admin-skill-add-container {
+    display: flex;
+    margin-top: 15px;
+}
+
+.admin-skill-add-container input {
+    flex-grow: 1;
+    margin-right: 10px;
+}
