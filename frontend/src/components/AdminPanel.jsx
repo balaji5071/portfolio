@@ -1,10 +1,7 @@
-// components/AdminPanel.jsx (With Edit/Update Functionality)
+// components/AdminPanel.jsx (Finalized)
 
 import React, { useState } from 'react';
 import './Admin.css'; 
-
-// The component receives data and CRUD handlers
-// 🚨 Assumes updateItem is passed in via props
 import { useNavigate } from 'react-router-dom';
 
 function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetchData, saveAbout }) { 
@@ -13,17 +10,19 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
   const [newSkill, setNewSkill] = useState('');
   const [newAbout, setNewAbout] = useState(data.about);
   const [newProject, setNewProject] = useState({ title: '', description: '', link: '' });
-  
-  // 🚨 NEW STATE: Holds the project object currently being edited, or null.
   const [editingProject, setEditingProject] = useState(null); 
+  const [newCertificate, setNewCertificate] = useState({ 
+    title: '', 
+    issuingOrg: '', 
+    issueDate: '', 
+    link: '' 
+  });
   // -------------------
 
-  // Handlers for Simple Text Updates (About, Name, Title)
+  // Handlers
   const handleUpdateAbout = async () => {
     try {
-      // Persist to backend via saveAbout when available
       if (saveAbout) {
-        // Persist only the 'about' field so we don't overwrite contact/name/title unintentionally
         await saveAbout({ about: newAbout });
       } else {
         updateDetail('about', newAbout);
@@ -34,15 +33,12 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
     }
   };
 
-  // Keep local textarea in sync when data.about updates
   React.useEffect(() => {
     setNewAbout(data.about || '');
   }, [data.about]);
 
-  // Handlers for Skills (Add/Delete)
   const handleAddSkill = () => {
     if (newSkill.trim()) {
-      // 'skills' is the resource type, { name: value } is the payload
       (async () => {
         try {
           await addItem('skills', { name: newSkill.trim() });
@@ -54,7 +50,6 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
     }
   };
 
-  // Handlers for Projects (Add/Delete)
   const handleAddProject = () => {
       if (newProject.title.trim() && newProject.description.trim()) {
           (async () => {
@@ -67,23 +62,35 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
           })();
       }
   };
+  
+  const handleAddCertificate = () => {
+    if (newCertificate.title.trim() && newCertificate.link.trim()) {
+        (async () => {
+          try {
+            await addItem('certificates', newCertificate);
+            setNewCertificate({ title: '', issuingOrg: '', issueDate: '', link: '' });
+          } catch (err) {
+            alert(err.message || 'Failed to add certificate.');
+          }
+        })();
+    } else {
+        alert('Title and Link are required for a certificate.');
+    }
+  };
 
-  // 🚨 NEW: Starts the editing process by setting the state
+  // Project Edit Handlers
   const startEditProject = (project) => {
-    // Set the state to the current project data
     setEditingProject(project); 
   };
 
-  // 🚨 NEW: Handles saving the edited project data
   const handleSaveProjectEdit = () => {
     if (editingProject.title.trim() && editingProject.description.trim()) {
-      // 🚨 Call the updateItem handler from the hook
       updateItem('projects', editingProject.id, {
         title: editingProject.title,
         description: editingProject.description,
         link: editingProject.link,
       });
-      setEditingProject(null); // Close the edit form
+      setEditingProject(null); 
       alert('Project updated successfully!');
     }
   };
@@ -113,7 +120,7 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
         </button>
       </div>
 
-      {/* 2. Skills Management (Edit functionality would be added similarly here) */}
+      {/* 2. Skills Management */}
       <div className="admin-card">
         <h3>Manage Core Competencies (Skills)</h3>
         <ul className="admin-list"> 
@@ -125,11 +132,9 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
                 className="admin-btn admin-delete-btn">
                 Delete
               </button>
-              {/* Add an Edit button here for skills later */}
             </li>
           ))}
         </ul>
-
         <div className="admin-skill-add-container"> 
             <input
                 type="text"
@@ -152,16 +157,10 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
             <li key={project.id} className="admin-list-item"> 
               <strong>{project.title}</strong>
               <div className="admin-list-item-actions">
-                  {/* 🚨 EDIT BUTTON ADDED HERE */}
-                  <button 
-                    onClick={() => startEditProject(project)} 
-                    className="admin-btn admin-edit-btn" 
-                    style={{ backgroundColor: '#ffc107', color: '#111', marginRight: '10px' }}>
+                  <button onClick={() => startEditProject(project)} className="admin-btn admin-edit-btn" style={{ backgroundColor: '#ffc107', color: '#111', marginRight: '10px' }}>
                     Edit
                   </button>
-                  <button 
-                    onClick={() => deleteItem('projects', project.id)} 
-                    className="admin-btn admin-delete-btn">
+                  <button onClick={() => deleteItem('projects', project.id)} className="admin-btn admin-delete-btn">
                     Delete
                   </button>
               </div>
@@ -169,7 +168,7 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
           ))}
         </ul>
 
-        {/* 🚨 EDIT FORM (CONDITIONAL RENDERING) */}
+        {/* 🚨 MISSING EDIT FORM JSX IS ADDED HERE */}
         {editingProject && (
           <div className="admin-edit-form admin-card" style={{ marginTop: '20px', border: '1px solid #ffc107' }}>
             <h4>Editing: {editingProject.title}</h4>
@@ -178,11 +177,13 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
                   type="text"
                   value={editingProject.title}
                   onChange={(e) => setEditingProject(p => ({ ...p, title: e.target.value }))}
+                  placeholder="Project Title"
                   className="admin-input"
               />
               <textarea
                   value={editingProject.description}
                   onChange={(e) => setEditingProject(p => ({ ...p, description: e.target.value }))}
+                  placeholder="Description"
                   rows="2"
                   className="admin-textarea"
               />
@@ -190,6 +191,7 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
                   type="text"
                   value={editingProject.link}
                   onChange={(e) => setEditingProject(p => ({ ...p, link: e.target.value }))}
+                  placeholder="Project Link (URL)"
                   className="admin-input"
               />
               <div style={{display: 'flex', justifyContent: 'flex-end', gap: '10px'}}>
@@ -207,33 +209,49 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
         {/* Add New Project Form */}
         <div className="admin-project-form-container">
             <h4>Add New Project</h4>
-            <input
-                type="text"
-                value={newProject.title}
-                onChange={(e) => setNewProject(p => ({ ...p, title: e.target.value }))}
-                placeholder="Project Title"
-                className="admin-input"
-            />
-            {/* ... rest of Add form inputs ... */}
-            <textarea
-                value={newProject.description}
-                onChange={(e) => setNewProject(p => ({ ...p, description: e.target.value }))}
-                placeholder="Description"
-                rows="2"
-                className="admin-textarea"
-            />
-            <input
-                type="text"
-                value={newProject.link}
-                onChange={(e) => setNewProject(p => ({ ...p, link: e.target.value }))}
-                placeholder="Project Link (URL)"
-                className="admin-input"
-            />
+            <input type="text" value={newProject.title} onChange={(e) => setNewProject(p => ({ ...p, title: e.target.value }))} placeholder="Project Title" className="admin-input" />
+            <textarea value={newProject.description} onChange={(e) => setNewProject(p => ({ ...p, description: e.target.value }))} placeholder="Description" rows="2" className="admin-textarea" />
+            <input value={newProject.link} onChange={(e) => setNewProject(p => ({ ...p, link: e.target.value }))} placeholder="Project Link (URL)" className="admin-input" />
             <button onClick={handleAddProject} className="admin-btn admin-add-btn">
                 Add New Project
             </button>
         </div>
       </div>
+
+      {/* 4. CERTIFICATES MANAGEMENT */}
+      <div className="admin-card">
+        <h3>Manage Certifications</h3>
+        <ul className="admin-list">
+          {data.certificates && data.certificates.map((cert) => (
+            <li key={cert.id} className="admin-list-item">
+              <span>**{cert.title}** ({cert.issuingOrg})</span>
+              <button 
+                onClick={() => deleteItem('certificates', cert.id)} 
+                className="admin-btn admin-delete-btn">
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {/* Add Certificate Form */}
+        <div className="admin-project-form-container">
+            <h4>Add New Certificate</h4>
+            <input type="text" placeholder="Title (e.g., AWS Certified)" className="admin-input" 
+                value={newCertificate.title} onChange={(e) => setNewCertificate(p => ({ ...p, title: e.target.value }))} />
+            <input type="text" placeholder="Issuing Organization" className="admin-input"
+                value={newCertificate.issuingOrg} onChange={(e) => setNewCertificate(p => ({ ...p, issuingOrg: e.target.value }))} />
+            <label style={{color: 'white', fontSize: '0.8rem', marginTop: '-10px'}}>Issue Date:</label>
+            <input type="date" className="admin-input" 
+                value={newCertificate.issueDate} onChange={(e) => setNewCertificate(p => ({ ...p, issueDate: e.target.value }))} />
+            <input type="url" placeholder="Verification Link (URL)" className="admin-input"
+                value={newCertificate.link} onChange={(e) => setNewCertificate(p => ({ ...p, link: e.target.value }))} />
+            <button onClick={handleAddCertificate} className="admin-btn admin-add-btn">
+                Add Certificate
+            </button>
+        </div>
+      </div>
+
     </div>
   );
 }

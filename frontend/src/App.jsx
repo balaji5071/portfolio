@@ -8,6 +8,7 @@ import Hero from "./components/Hero";
 import About from "./components/About";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
+import Certificates from "./components/Certificates";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import AdminPanel from "./components/AdminPanel"; 
@@ -33,6 +34,7 @@ function App() {
             <About data={data} />
             <Skills data={data} />
             <Projects data={data} />
+            <Certificates data={data} />
             <Contact data={data} />
             <Footer />
           </div>
