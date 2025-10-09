@@ -174,8 +174,6 @@ section h2 {
 
 .project-card p {
   color: var(--muted);
-  /* Preserve newlines and multiple spaces saved in project descriptions */
-  white-space: pre-wrap;
 }
 
 .project-card a {

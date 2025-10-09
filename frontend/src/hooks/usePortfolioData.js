@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 // import { initialPortfolioData } from '../data/portfolioData'; // ❌ REMOVE: No longer needed
 
 // 🚨 Base URL must match your Express server setup
-const API_BASE_URL = 'http://localhost:3001/api/v1'; 
+export const API_BASE_URL = 'http://localhost:3001/api/v1'; 
 
 export const usePortfolioData = () => {
   // Initialize data with empty arrays for safety, as we fetch everything
@@ -27,9 +27,12 @@ export const usePortfolioData = () => {
     setError(null);
     try {
       // 🚨 Only fetch Projects
+      // Attach token when present for admin requests
+      const token = sessionStorage.getItem('adminToken');
+      const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
       const [skillsRes, projectsRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/skills`),
-        fetch(`${API_BASE_URL}/projects`),
+        fetch(`${API_BASE_URL}/skills`, { headers }),
+        fetch(`${API_BASE_URL}/projects`, { headers }),
       ]);
 
       // Check for fetch errors (only checking projects now)
@@ -68,9 +71,11 @@ export const usePortfolioData = () => {
   // 🚨 Replaces updateDetail (for simple fields) and handles updates to arrays
   const updateItem = async (type, id, updates) => {
     try {
+      const token = sessionStorage.getItem('adminToken');
+      const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
       const response = await fetch(`${API_BASE_URL}/${type}/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(updates),
       });
       if (!response.ok) throw new Error('Failed to update item.');
@@ -100,9 +105,11 @@ export const usePortfolioData = () => {
       if (type === 'skills' && data.skills.some(s => s.name.toLowerCase() === (newItem.name || '').toLowerCase())) {
         throw new Error('Skill already exists (client-side check).');
       }
+      const token = sessionStorage.getItem('adminToken');
+      const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
       const response = await fetch(`${API_BASE_URL}/${type}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(newItem),
       });
       if (!response.ok) {
@@ -125,8 +132,11 @@ export const usePortfolioData = () => {
   // DELETE: DELETE /api/v1/:type/:id
   const deleteItem = async (type, id) => {
     try {
+      const token = sessionStorage.getItem('adminToken');
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const response = await fetch(`${API_BASE_URL}/${type}/${id}`, {
         method: 'DELETE',
+        headers,
       });
       if (!response.ok) throw new Error('Failed to delete item.');
       await fetchData(); // Refresh data from the DB

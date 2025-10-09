@@ -3,9 +3,11 @@
 import React, { useState } from 'react';
 import './Admin.css'; 
 
-// The component receives data, CRUD handlers, and setMode
+// The component receives data and CRUD handlers
 // 🚨 Assumes updateItem is passed in via props
-function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, setMode }) { 
+import { useNavigate } from 'react-router-dom';
+
+function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetchData }) { 
   
   // --- Local State ---
   const [newSkill, setNewSkill] = useState('');
@@ -76,10 +78,10 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, setMo
       <h1> Dashboard 🔒</h1>
       
       <button 
-        onClick={() => setMode('portfolio')} 
+        onClick={() => { sessionStorage.removeItem('isAdmin'); sessionStorage.removeItem('adminToken'); window.location.href = '/admin/login'; }}
         className="admin-switch-btn"
       >
-        &larr; View Portfolio
+        &larr; Logout
       </button>
 
       {/* 1. About Me / Strategic Vision Management */}

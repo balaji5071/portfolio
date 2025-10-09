@@ -1,6 +1,7 @@
 // App.jsx (Corrected Final Version)
 
-import React, { useState } from "react";
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 // Import all components and the hook
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -10,64 +11,55 @@ import Projects from "./components/Projects";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import AdminPanel from "./components/AdminPanel"; 
+import AdminLogin from "./components/AdminLogin";
 import { usePortfolioData } from "./hooks/usePortfolioData"; 
 import "./App.css";
 
 function App() {
-  // 🚨 FIX: Ensure updateItem and all other necessary handlers are extracted here.
   const { 
-    data, 
-    loading, 
-    error, 
-    updateDetail, 
-    addItem, 
-    deleteItem, 
-    updateItem // <-- CRITICAL: Now correctly defined!
+    data, loading, error, updateDetail, addItem, deleteItem, updateItem, fetchData
   } = usePortfolioData();
-  
-  const [mode, setMode] = useState('portfolio'); // 'portfolio' or 'admin'
 
-  // 1. Handle Loading and Error
-  if (loading) {
-    return <div className="loading-screen" style={{ textAlign: 'center', padding: '10rem', fontSize: '2rem' }}>
-             Loading Strategic Data...
-           </div>;
-  }
+  if (loading) return <div className="loading-screen">Loading...</div>;
+  if (error) return <div className="error-screen">Error loading data: {error}</div>;
 
-  if (error) {
-    return <div className="error-screen" style={{ color: 'red', textAlign: 'center', padding: '10rem' }}>
-             Error loading data: {error}
-           </div>;
-  }
-  
-  // 2. Handle Admin Mode
-  if (mode === 'admin') {
-    return (
-      <div className="App">
-        <AdminPanel 
-          data={data} 
-          addItem={addItem} 
-          deleteItem={deleteItem} 
-          // ✅ updateItem is now correctly passed down for Edit functionality
-          updateItem={updateItem} 
-          updateDetail={updateDetail}
-          setMode={setMode} 
-        />
-      </div>
-    );
-  }
-
-  // 3. Portfolio View
   return (
-    <div className="App">
-      <Navbar setMode={setMode} /> 
-      <Hero data={data} />
-      <About data={data} />
-      <Skills data={data} />
-      <Projects data={data} /> 
-      <Contact data={data} />
-      <Footer />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={
+          <div className="App">
+            <Navbar />
+            <Hero data={data} />
+            <About data={data} />
+            <Skills data={data} />
+            <Projects data={data} />
+            <Contact data={data} />
+            <Footer />
+          </div>
+        } />
+
+        <Route path="/admin" element={
+          // Simple client-side guard: check a session flag; for production replace with proper auth
+          sessionStorage.getItem('isAdmin') ? (
+            <AdminPanel
+              data={data}
+              addItem={addItem}
+              deleteItem={deleteItem}
+              updateItem={updateItem}
+              updateDetail={updateDetail}
+              fetchData={fetchData}
+            />
+          ) : (
+            <Navigate to="/admin/login" replace />
+          )
+        } />
+
+        <Route path="/admin/login" element={<AdminLogin />} />
+
+        {/* Fallback: redirect unknown routes to home */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 

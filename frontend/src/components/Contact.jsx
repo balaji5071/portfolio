@@ -5,13 +5,17 @@ import React from "react";
 
 // 🚨 1. Accept 'data' as a prop
 function Contact({ data }) {
+  const contact = (data && data.contact) ? data.contact : {};
+  const email = contact.email || 'balajich058@gmail.com';
+  const linkedin = contact.linkedin || 'https://www.linkedin.com/in/chinthapanti-balaji-4238bb336/';
+  const github = contact.github || 'https://github.com/balaji5071';
+
   return (
     <section id="contact" className="contact">
       <h2>Contact Me</h2>
-      {/* 🚨 2. Use data.contact... instead of portfolioData.contact... */}
-      <p>Email: <a href={`mailto:${data.contact.email}`}>{data.contact.email}</a></p>
-      <p>LinkedIn: <a href={data.contact.linkedin} target="_blank">{data.contact.linkedin}</a></p>
-      <p>GitHub: <a href={data.contact.github} target="_blank">{data.contact.github}</a></p>
+      <p>Email: <a href={`mailto:${email}`}>{email}</a></p>
+      <p>LinkedIn: <a href={linkedin} target="_blank" rel="noopener noreferrer">{linkedin}</a></p>
+      <p>GitHub: <a href={github} target="_blank" rel="noopener noreferrer">{github.replace('https://', '')}</a></p>
     </section>
   );
 }
