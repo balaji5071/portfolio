@@ -1,4 +1,4 @@
-// App.jsx
+// App.jsx (Corrected Final Version)
 
 import React, { useState } from "react";
 // Import all components and the hook
@@ -9,12 +9,22 @@ import Skills from "./components/Skills";
 import Projects from "./components/Projects";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import AdminPanel from "./components/AdminPanel"; // NEW
-import { usePortfolioData } from "./hooks/usePortfolioData"; // NEW
+import AdminPanel from "./components/AdminPanel"; 
+import { usePortfolioData } from "./hooks/usePortfolioData"; 
 import "./App.css";
 
 function App() {
-  const { data, loading, error, updateDetail, addItem, deleteItem } = usePortfolioData();
+  // 🚨 FIX: Ensure updateItem and all other necessary handlers are extracted here.
+  const { 
+    data, 
+    loading, 
+    error, 
+    updateDetail, 
+    addItem, 
+    deleteItem, 
+    updateItem // <-- CRITICAL: Now correctly defined!
+  } = usePortfolioData();
+  
   const [mode, setMode] = useState('portfolio'); // 'portfolio' or 'admin'
 
   // 1. Handle Loading and Error
@@ -38,6 +48,8 @@ function App() {
           data={data} 
           addItem={addItem} 
           deleteItem={deleteItem} 
+          // ✅ updateItem is now correctly passed down for Edit functionality
+          updateItem={updateItem} 
           updateDetail={updateDetail}
           setMode={setMode} 
         />
@@ -48,9 +60,7 @@ function App() {
   // 3. Portfolio View
   return (
     <div className="App">
-      {/* Navbar will need a button to switch mode */}
       <Navbar setMode={setMode} /> 
-      {/* All portfolio components MUST use the 'data' prop now */}
       <Hero data={data} />
       <About data={data} />
       <Skills data={data} />
