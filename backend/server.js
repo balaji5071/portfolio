@@ -6,8 +6,9 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 
 // 🚨 Temporarily comment out skillRoutes import to avoid error
-const skillRoutes = require('./routes/SkillRoutes'); 
-const projectRoutes = require('./routes/ProjectRoutes'); 
+const skillRoutes = require('./routes/SkillRoutes');
+const projectRoutes = require('./routes/ProjectRoutes');
+const adminAuthRoutes = require('./routes/AdminAuthRoutes');
 dotenv.config();
 const app = express();
 
@@ -20,6 +21,7 @@ connectDB();
 // Routes
 app.use('/api/v1/skills', skillRoutes); // 🚨 Temporarily comment out mount
 app.use('/api/v1/projects', projectRoutes); // ✅ Ensure this is correct
+app.use('/api/v1/admin/auth', adminAuthRoutes);
 
 const PORT = process.env.PORT ;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

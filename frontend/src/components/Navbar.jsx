@@ -1,6 +1,8 @@
 // components/Navbar.jsx (Modified)
 
-function Navbar({ setMode }) {
+import { Link } from 'react-router-dom';
+
+function Navbar() {
   return (
     <nav className="navbar">
       <div className="logo">Balaji</div>
@@ -8,18 +10,11 @@ function Navbar({ setMode }) {
         <li><a href="#about">About</a></li>
         {/* ... other links */}
         <li>
-          <button 
-            onClick={() => setMode('admin')} 
-            style={{ 
-              backgroundColor: 'transparent', 
-              color: 'var(--accent)', 
-              border: '1px solid var(--accent)', 
-              padding: '5px 10px', 
-              cursor: 'pointer' 
-            }}
-          >
-            Admin
-          </button>
+          <Link to="/admin">
+            <button style={{ backgroundColor: 'transparent', color: 'var(--accent)', border: '1px solid var(--accent)', padding: '5px 10px', cursor: 'pointer' }}>
+              Admin
+            </button>
+          </Link>
         </li>
       </ul>
     </nav>

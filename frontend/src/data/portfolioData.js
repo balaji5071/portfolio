@@ -17,8 +17,8 @@ export const  initialPortfolioData  = {
     }
   ],
   contact: {
-    email: "balaji@ceo.com",
-    linkedin: "https://linkedin.com/in/balaji",
-    github: "https://github.com/balaji"
+    email: "balajich058@gmail.com",
+    linkedin: "https://www.linkedin.com/in/chinthapanti-balaji-4238bb336/",
+    github: "https://github.com/balaji5071"
   }
 };
