@@ -1,8 +1,13 @@
+// backend/server.js (Modified)
+
 const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const connectDB = require("./config/db");
 
+// 🚨 Temporarily comment out skillRoutes import to avoid error
+// const skillRoutes = require('./routes/SkillRoutes'); 
+const projectRoutes = require('./routes/ProjectRoutes'); 
 dotenv.config();
 const app = express();
 
@@ -10,11 +15,11 @@ app.use(cors());
 app.use(express.json());
 
 // Connect Database
-connectDB();
+connectDB(); 
 
 // Routes
-const authRoutes = require("./routes/authRoutes");
-app.use("/api/auth", authRoutes);
+// app.use('/api/v1/skills', skillRoutes); // 🚨 Temporarily comment out mount
+app.use('/api/v1/projects', projectRoutes); // ✅ Ensure this is correct
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT ;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
