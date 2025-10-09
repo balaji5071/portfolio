@@ -30,9 +30,10 @@ export const usePortfolioData = () => {
       // Attach token when present for admin requests
       const token = sessionStorage.getItem('adminToken');
       const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-      const [skillsRes, projectsRes] = await Promise.all([
+      const [skillsRes, projectsRes, aboutRes] = await Promise.all([
         fetch(`${API_BASE_URL}/skills`, { headers }),
         fetch(`${API_BASE_URL}/projects`, { headers }),
+        fetch(`${API_BASE_URL}/about`, { headers }),
       ]);
 
       // Check for fetch errors (only checking projects now)
@@ -43,14 +44,19 @@ export const usePortfolioData = () => {
          throw new Error("Failed to load skill resources from the API.");
       }
 
-      const projects = await projectsRes.json();
-      const skills = await skillsRes.json();
+  const projects = await projectsRes.json();
+  const skills = await skillsRes.json();
+  const about = await aboutRes.json();
 
       setData(prevData => ({
         ...prevData,
         skills: skills,
         projects: projects,
-        // ... rest of placeholders
+        // Merge about fields into top-level data for backward compatibility
+        name: about.name || prevData.name,
+        title: about.title || prevData.title,
+        about: about.about || prevData.about,
+        contact: about.contact || prevData.contact,
       }));
 
     } catch (err) {
@@ -97,6 +103,36 @@ export const usePortfolioData = () => {
       console.error('Update detail error:', err);
     }
   };
+
+    // Persist About data to the backend (PUT /about). Requires admin token.
+    const saveAbout = async (aboutPayload) => {
+      try {
+        const token = sessionStorage.getItem('adminToken');
+        const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+        const res = await fetch(`${API_BASE_URL}/about`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(aboutPayload)
+        });
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.message || 'Failed to save About');
+        }
+        const updated = await res.json();
+        // Reflect saved changes locally
+        setData(prev => ({
+          ...prev,
+          name: updated.name || prev.name,
+          title: updated.title || prev.title,
+          about: updated.about || prev.about,
+          contact: updated.contact || prev.contact,
+        }));
+        return updated;
+      } catch (err) {
+        console.error('Save about error:', err);
+        throw err;
+      }
+    };
 
   // CREATE: POST /api/v1/:type
   const addItem = async (type, newItem) => {
@@ -153,6 +189,7 @@ export const usePortfolioData = () => {
     addItem,
     updateItem, // 🚨 New generalized update handler
     updateDetail,
+    saveAbout,
     deleteItem,
     fetchData // Expose fetch for manual refresh if needed
   };
