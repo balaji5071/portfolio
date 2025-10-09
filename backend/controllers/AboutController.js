@@ -31,4 +31,4 @@ exports.updateAbout = async (req, res) => {
     console.error('Update About error:', err);
     res.status(500).json({ message: 'Server error' });
   }
-};
+};   
