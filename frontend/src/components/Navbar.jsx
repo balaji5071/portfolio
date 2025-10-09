@@ -8,14 +8,13 @@ function Navbar() {
       <div className="logo">Balaji</div>
       <ul>
         <li><a href="#about">About</a></li>
-        {/* ... other links */}
-        <li>
-          <Link to="/admin">
-            <button style={{ backgroundColor: 'transparent', color: 'var(--accent)', border: '1px solid var(--accent)', padding: '5px 10px', cursor: 'pointer' }}>
-              Admin
-            </button>
-          </Link>
-        </li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#certificates">Certificates</a></li>
+        <li><a href="#contact">Contact</a></li>
+       
+        
       </ul>
     </nav>
   );
