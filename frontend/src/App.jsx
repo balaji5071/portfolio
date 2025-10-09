@@ -18,7 +18,7 @@ import "./App.css";
 function App() {
   const { 
     data, loading, error, updateDetail, addItem, deleteItem, updateItem, fetchData
-  } = usePortfolioData();
+  , saveAbout } = usePortfolioData();
 
   if (loading) return <div className="loading-screen">Loading...</div>;
   if (error) return <div className="error-screen">Error loading data: {error}</div>;
@@ -48,6 +48,7 @@ function App() {
               updateItem={updateItem}
               updateDetail={updateDetail}
               fetchData={fetchData}
+              saveAbout={saveAbout}
             />
           ) : (
             <Navigate to="/admin/login" replace />

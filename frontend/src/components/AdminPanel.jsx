@@ -7,7 +7,7 @@ import './Admin.css';
 // 🚨 Assumes updateItem is passed in via props
 import { useNavigate } from 'react-router-dom';
 
-function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetchData }) { 
+function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetchData, saveAbout }) { 
   
   // --- Local State ---
   const [newSkill, setNewSkill] = useState('');
@@ -19,10 +19,25 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
   // -------------------
 
   // Handlers for Simple Text Updates (About, Name, Title)
-  const handleUpdateAbout = () => {
-      updateDetail('about', newAbout);
+  const handleUpdateAbout = async () => {
+    try {
+      // Persist to backend via saveAbout when available
+      if (saveAbout) {
+        // Persist only the 'about' field so we don't overwrite contact/name/title unintentionally
+        await saveAbout({ about: newAbout });
+      } else {
+        updateDetail('about', newAbout);
+      }
       alert('Strategic Vision updated!');
+    } catch (err) {
+      alert(err.message || 'Failed to save strategic vision');
+    }
   };
+
+  // Keep local textarea in sync when data.about updates
+  React.useEffect(() => {
+    setNewAbout(data.about || '');
+  }, [data.about]);
 
   // Handlers for Skills (Add/Delete)
   const handleAddSkill = () => {
