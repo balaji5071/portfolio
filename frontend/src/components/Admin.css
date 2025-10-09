@@ -130,3 +130,32 @@
     flex-grow: 1;
     margin-right: 10px;
 }
+/* --- Additions for Edit/Update Functionality --- */
+
+/* Container for Edit/Delete buttons on list items */
+.admin-list-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Space between the Edit and Delete buttons */
+}
+
+/* Edit Button Styling */
+.admin-edit-btn {
+    background-color: #a1bd8f; /* Yellow/Amber for Edit */
+    color: #111; /* Dark text for contrast */
+    font-weight: 500;
+}
+
+/* Styling for the Edit Form Card (to make it stand out) */
+.admin-edit-form {
+    border: 2px solid #9d9784; /* Highlight border */
+    background-color: #dbe4ca; /* Very light yellow background */
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.admin-edit-form h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #ff9900;
+}

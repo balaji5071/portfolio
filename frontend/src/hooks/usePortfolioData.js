@@ -27,8 +27,8 @@ export const usePortfolioData = () => {
     setError(null);
     try {
       // 🚨 Only fetch Projects
-      const [projectsRes] = await Promise.all([
-        // REMOVE: fetch(`${API_BASE_URL}/skills`),
+      const [skillsRes, projectsRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/skills`),
         fetch(`${API_BASE_URL}/projects`),
       ]);
 
@@ -36,12 +36,16 @@ export const usePortfolioData = () => {
       if (!projectsRes.ok) {
          throw new Error("Failed to load project resources from the API.");
       }
+      if (!skillsRes.ok) {
+         throw new Error("Failed to load skill resources from the API.");
+      }
 
       const projects = await projectsRes.json();
+      const skills = await skillsRes.json();
 
       setData(prevData => ({
         ...prevData,
-        skills: [], // 🚨 Set skills to an empty array so it doesn't break rendering
+        skills: skills,
         projects: projects,
         // ... rest of placeholders
       }));
@@ -52,7 +56,7 @@ export const usePortfolioData = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }; 
   // Initial Data Fetch on Mount
   useEffect(() => {
     fetchData(); 
@@ -77,19 +81,44 @@ export const usePortfolioData = () => {
     }
   };
 
+  // Update simple top-level fields (About, name, title, contact, etc.)
+  // This function updates local state immediately. If you implement a backend
+  // endpoint for site-level details, you can extend this to persist changes.
+  const updateDetail = (field, value) => {
+    try {
+      setData(prev => ({ ...prev, [field]: value }));
+      // NOTE: no remote persistence yet. Add persistence call here if you add an API.
+    } catch (err) {
+      console.error('Update detail error:', err);
+    }
+  };
+
   // CREATE: POST /api/v1/:type
   const addItem = async (type, newItem) => {
     try {
+      // Client-side lightweight guard for skills duplication to avoid 409s
+      if (type === 'skills' && data.skills.some(s => s.name.toLowerCase() === (newItem.name || '').toLowerCase())) {
+        throw new Error('Skill already exists (client-side check).');
+      }
       const response = await fetch(`${API_BASE_URL}/${type}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newItem),
       });
-      if (!response.ok) throw new Error('Failed to add item.');
+      if (!response.ok) {
+        if (response.status === 409) {
+          // Return a clear error when the server says the resource conflicts
+          const body = await response.json().catch(() => ({}));
+          throw new Error(body.message || 'Conflict: item already exists.');
+        }
+        throw new Error('Failed to add item.');
+      }
       await fetchData(); // Refresh data from the DB
 
     } catch (err) {
       console.error('Add item error:', err);
+      // Bubble error up so callers (AdminPanel) can react (e.g., show alert)
+      throw err;
     }
   };
 
@@ -113,6 +142,7 @@ export const usePortfolioData = () => {
     error,
     addItem,
     updateItem, // 🚨 New generalized update handler
+    updateDetail,
     deleteItem,
     fetchData // Expose fetch for manual refresh if needed
   };

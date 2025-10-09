@@ -1,44 +1,80 @@
-// components/AdminPanel.jsx (Updated to use CSS classes)
+// components/AdminPanel.jsx (With Edit/Update Functionality)
 
 import React, { useState } from 'react';
-// Remove the styles object definition
-import './Admin.css'; // Import the CSS file
+import './Admin.css'; 
+
 // The component receives data, CRUD handlers, and setMode
-function AdminPanel({ data, addItem, deleteItem, updateDetail, setMode }) {
-  // Local state for forms
+// 🚨 Assumes updateItem is passed in via props
+function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, setMode }) { 
+  
+  // --- Local State ---
   const [newSkill, setNewSkill] = useState('');
   const [newAbout, setNewAbout] = useState(data.about);
   const [newProject, setNewProject] = useState({ title: '', description: '', link: '' });
-
+  
+  // 🚨 NEW STATE: Holds the project object currently being edited, or null.
+  const [editingProject, setEditingProject] = useState(null); 
+  // -------------------
 
   // Handlers for Simple Text Updates (About, Name, Title)
   const handleUpdateAbout = () => {
       updateDetail('about', newAbout);
-      alert('Strategic Vision updated!'); // More executive tone
+      alert('Strategic Vision updated!');
   };
 
   // Handlers for Skills (Add/Delete)
   const handleAddSkill = () => {
     if (newSkill.trim()) {
-      addItem('skills', { name: newSkill.trim() });
-      setNewSkill('');
+      // 'skills' is the resource type, { name: value } is the payload
+      (async () => {
+        try {
+          await addItem('skills', { name: newSkill.trim() });
+          setNewSkill('');
+        } catch (err) {
+          alert(err.message || 'Failed to add skill.');
+        }
+      })();
     }
   };
 
   // Handlers for Projects (Add/Delete)
   const handleAddProject = () => {
       if (newProject.title.trim() && newProject.description.trim()) {
-          addItem('projects', newProject);
-          setNewProject({ title: '', description: '', link: '' });
+          (async () => {
+            try {
+              await addItem('projects', newProject);
+              setNewProject({ title: '', description: '', link: '' });
+            } catch (err) {
+              alert(err.message || 'Failed to add project.');
+            }
+          })();
       }
   };
 
+  // 🚨 NEW: Starts the editing process by setting the state
+  const startEditProject = (project) => {
+    // Set the state to the current project data
+    setEditingProject(project); 
+  };
+
+  // 🚨 NEW: Handles saving the edited project data
+  const handleSaveProjectEdit = () => {
+    if (editingProject.title.trim() && editingProject.description.trim()) {
+      // 🚨 Call the updateItem handler from the hook
+      updateItem('projects', editingProject.id, {
+        title: editingProject.title,
+        description: editingProject.description,
+        link: editingProject.link,
+      });
+      setEditingProject(null); // Close the edit form
+      alert('Project updated successfully!');
+    }
+  };
+
   return (
-    // 🚨 Use class name 'admin-panel-container'
     <div className="admin-panel-container">
-      <h1>CEO Admin Dashboard 🔒</h1>
+      <h1> Dashboard 🔒</h1>
       
-      {/* 🚨 Use class name 'admin-switch-btn' */}
       <button 
         onClick={() => setMode('portfolio')} 
         className="admin-switch-btn"
@@ -47,43 +83,43 @@ function AdminPanel({ data, addItem, deleteItem, updateDetail, setMode }) {
       </button>
 
       {/* 1. About Me / Strategic Vision Management */}
-      {/* 🚨 Use class name 'admin-card' */}
       <div className="admin-card">
         <h3>Update Strategic Vision (About)</h3>
         <textarea
           value={newAbout}
           onChange={(e) => setNewAbout(e.target.value)}
           rows="5"
-          className="admin-textarea" // 🚨 Use class name 'admin-textarea'
+          className="admin-textarea"
         />
         <button onClick={handleUpdateAbout} className="admin-btn admin-save-btn">
           Save Vision
         </button>
       </div>
 
-      {/* 2. Skills Management */}
+      {/* 2. Skills Management (Edit functionality would be added similarly here) */}
       <div className="admin-card">
         <h3>Manage Core Competencies (Skills)</h3>
-        <ul className="admin-list"> {/* 🚨 Use class name 'admin-list' */}
+        <ul className="admin-list"> 
           {data.skills.map((skill) => (
-            <li key={skill.id} className="admin-list-item"> {/* 🚨 Use class name 'admin-list-item' */}
+            <li key={skill.id} className="admin-list-item"> 
               <span>{skill.name}</span>
               <button 
                 onClick={() => deleteItem('skills', skill.id)} 
                 className="admin-btn admin-delete-btn">
                 Delete
               </button>
+              {/* Add an Edit button here for skills later */}
             </li>
           ))}
         </ul>
 
-        <div className="admin-skill-add-container"> {/* 🚨 Use class for layout */}
+        <div className="admin-skill-add-container"> 
             <input
                 type="text"
                 value={newSkill}
                 onChange={(e) => setNewSkill(e.target.value)}
                 placeholder="New core skill..."
-                className="admin-input" // 🚨 Use class name 'admin-input'
+                className="admin-input" 
             />
             <button onClick={handleAddSkill} className="admin-btn admin-add-btn">
                 Add Skill
@@ -94,21 +130,66 @@ function AdminPanel({ data, addItem, deleteItem, updateDetail, setMode }) {
       {/* 3. Projects Management */}
       <div className="admin-card">
         <h3>Manage High-Impact Projects</h3>
-        <ul className="admin-list">
+           <ul className="admin-list">
           {data.projects.map((project) => (
-            <li key={project.id} className="admin-list-item">
+            <li key={project.id} className="admin-list-item"> 
               <strong>{project.title}</strong>
-              <button 
-                onClick={() => deleteItem('projects', project.id)} 
-                className="admin-btn admin-delete-btn">
-                Delete
-              </button>
+              <div className="admin-list-item-actions">
+                  {/* 🚨 EDIT BUTTON ADDED HERE */}
+                  <button 
+                    onClick={() => startEditProject(project)} 
+                    className="admin-btn admin-edit-btn" 
+                    style={{ backgroundColor: '#ffc107', color: '#111', marginRight: '10px' }}>
+                    Edit
+                  </button>
+                  <button 
+                    onClick={() => deleteItem('projects', project.id)} 
+                    className="admin-btn admin-delete-btn">
+                    Delete
+                  </button>
+              </div>
             </li>
           ))}
         </ul>
 
-        {/* Add Project Form */}
-        <div className="admin-project-form-container"> {/* 🚨 Use class for layout */}
+        {/* 🚨 EDIT FORM (CONDITIONAL RENDERING) */}
+        {editingProject && (
+          <div className="admin-edit-form admin-card" style={{ marginTop: '20px', border: '1px solid #ffc107' }}>
+            <h4>Editing: {editingProject.title}</h4>
+            <div className="admin-project-form-container">
+              <input
+                  type="text"
+                  value={editingProject.title}
+                  onChange={(e) => setEditingProject(p => ({ ...p, title: e.target.value }))}
+                  className="admin-input"
+              />
+              <textarea
+                  value={editingProject.description}
+                  onChange={(e) => setEditingProject(p => ({ ...p, description: e.target.value }))}
+                  rows="2"
+                  className="admin-textarea"
+              />
+              <input
+                  type="text"
+                  value={editingProject.link}
+                  onChange={(e) => setEditingProject(p => ({ ...p, link: e.target.value }))}
+                  className="admin-input"
+              />
+              <div style={{display: 'flex', justifyContent: 'flex-end', gap: '10px'}}>
+                  <button onClick={() => setEditingProject(null)} className="admin-btn" style={{ backgroundColor: '#6c757d', color: 'white' }}>
+                      Cancel
+                  </button>
+                  <button onClick={handleSaveProjectEdit} className="admin-btn admin-save-btn">
+                      Save Changes
+                  </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add New Project Form */}
+        <div className="admin-project-form-container">
+            <h4>Add New Project</h4>
             <input
                 type="text"
                 value={newProject.title}
@@ -116,6 +197,7 @@ function AdminPanel({ data, addItem, deleteItem, updateDetail, setMode }) {
                 placeholder="Project Title"
                 className="admin-input"
             />
+            {/* ... rest of Add form inputs ... */}
             <textarea
                 value={newProject.description}
                 onChange={(e) => setNewProject(p => ({ ...p, description: e.target.value }))}
