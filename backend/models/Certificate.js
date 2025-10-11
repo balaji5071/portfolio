@@ -6,7 +6,9 @@ const CertificateSchema = new mongoose.Schema({
     title: { type: String, required: true, trim: true },
     issuingOrg: { type: String, required: true },
     issueDate: { type: Date }, // Store the date the certificate was earned
-    link: { type: String, required: true }, // URL to verify the certificate
+   // URL to verify the certificate
+    // Optional thumbnail image to show on the public page
+    thumbnail: { type: String, default: '' }
 }, { 
     timestamps: true,
     toJSON: { virtuals: true }

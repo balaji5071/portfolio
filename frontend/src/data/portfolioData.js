@@ -21,4 +21,7 @@ export const  initialPortfolioData  = {
     linkedin: "https://www.linkedin.com/in/chinthapanti-balaji-4238bb336/",
     github: "https://github.com/balaji5071"
   }
+  ,
+  // path to profile image placed in frontend/public/profile.jpg
+  profileImage: '/profile.jpg'
 };

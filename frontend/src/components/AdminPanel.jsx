@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import './Admin.css'; 
 import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../hooks/usePortfolioData';
 
 function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetchData, saveAbout }) { 
   
@@ -14,9 +15,9 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
   const [newCertificate, setNewCertificate] = useState({ 
     title: '', 
     issuingOrg: '', 
-    issueDate: '', 
-    link: '' 
+    issueDate: '' 
   });
+  const [thumbnailFile, setThumbnailFile] = useState(null);
   // -------------------
 
   // Handlers
@@ -64,17 +65,39 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
   };
   
   const handleAddCertificate = () => {
-    if (newCertificate.title.trim() && newCertificate.link.trim()) {
+    if (newCertificate.title.trim()) {
         (async () => {
           try {
-            await addItem('certificates', newCertificate);
-            setNewCertificate({ title: '', issuingOrg: '', issueDate: '', link: '' });
+            // Require a file (thumbnailFile) for certificate upload
+            if (!thumbnailFile) {
+              return alert('Please select a PNG or JPEG file for the certificate thumbnail.');
+            }
+
+            const form = new FormData();
+            form.append('title', newCertificate.title);
+            form.append('issuingOrg', newCertificate.issuingOrg);
+            form.append('issueDate', newCertificate.issueDate);
+            form.append('thumbnail', thumbnailFile);
+
+            const token = sessionStorage.getItem('adminToken');
+            const res = await fetch(`${API_BASE_URL}/certificates`, {
+              method: 'POST',
+              headers: token ? { Authorization: `Bearer ${token}` } : {},
+              body: form
+            });
+            if (!res.ok) {
+              const body = await res.json().catch(() => ({}));
+              throw new Error(body.message || 'Failed to upload certificate');
+            }
+            await fetchData();
+            setNewCertificate({ title: '', issuingOrg: '', issueDate: '' });
+            setThumbnailFile(null);
           } catch (err) {
             alert(err.message || 'Failed to add certificate.');
           }
         })();
     } else {
-        alert('Title and Link are required for a certificate.');
+        alert('Title is required for a certificate.');
     }
   };
 
@@ -246,6 +269,7 @@ function AdminPanel({ data, addItem, deleteItem, updateItem, updateDetail, fetch
                 value={newCertificate.issueDate} onChange={(e) => setNewCertificate(p => ({ ...p, issueDate: e.target.value }))} />
             <input type="url" placeholder="Verification Link (URL)" className="admin-input"
                 value={newCertificate.link} onChange={(e) => setNewCertificate(p => ({ ...p, link: e.target.value }))} />
+      <input type="file" accept="image/png,image/jpeg" className="admin-input" onChange={(e) => setThumbnailFile(e.target.files[0] || null)} />
             <button onClick={handleAddCertificate} className="admin-btn admin-add-btn">
                 Add Certificate
             </button>
