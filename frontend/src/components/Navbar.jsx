@@ -30,7 +30,7 @@ function Navbar() {
     // re-run when hash changes (in-page navigation)
     window.addEventListener("hashchange", runAnim);
     return () => window.removeEventListener("hashchange", runAnim);
-  }, []);
+  }, []); 
 
   // Scroll background color change
   useEffect(() => {
